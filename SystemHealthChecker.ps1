@@ -2,8 +2,6 @@
 #           SYSTEM HEALTH CHECKER
 #=========================================================
 
-Clear-Host
-
 $computerName = $env:COMPUTERNAME
 $date = Get-Date
 $reportTime = $date.ToString("dd-MM-yyyy HH:mm:ss")
@@ -12,7 +10,6 @@ Write-Host ""
 Write-Host "===============================================" -ForegroundColor Cyan
 Write-Host "          SYSTEM HEALTH REPORT" -ForegroundColor Green
 Write-Host "===============================================" -ForegroundColor Cyan
-
 Write-Host ""
 Write-Host "Computer Name : $computerName"
 Write-Host "Generated On  : $reportTime"
@@ -22,10 +19,8 @@ Write-Host "Generated On  : $reportTime"
 #=========================================================
 
 $os = Get-CimInstance Win32_OperatingSystem
-
 Write-Host ""
 Write-Host "------------ Operating System -----------------" -ForegroundColor Yellow
-
 Write-Host "OS Name       :" $os.Caption
 Write-Host "Version       :" $os.Version
 
@@ -34,7 +29,6 @@ Write-Host "Version       :" $os.Version
 #=========================================================
 
 $uptime = (Get-Date) - $os.LastBootUpTime
-
 Write-Host "Uptime        :" "$($uptime.Days) Days $($uptime.Hours) Hours"
 
 #=========================================================
@@ -42,14 +36,10 @@ Write-Host "Uptime        :" "$($uptime.Days) Days $($uptime.Hours) Hours"
 #=========================================================
 
 $cpu = Get-Counter '\Processor(_Total)\% Processor Time'
-
 $cpuUsage = [math]::Round($cpu.CounterSamples.CookedValue,2)
-
 Write-Host ""
 Write-Host "------------ CPU ------------------------------" -ForegroundColor Yellow
-
 Write-Host "CPU Usage     : $cpuUsage %"
-
 #=========================================================
 # RAM Usage
 #=========================================================
@@ -60,7 +50,6 @@ $usedRAM = [math]::Round($totalRAM-$freeRAM,2)
 
 Write-Host ""
 Write-Host "------------ Memory ---------------------------" -ForegroundColor Yellow
-
 Write-Host "Total RAM     : $totalRAM GB"
 Write-Host "Used RAM      : $usedRAM GB"
 Write-Host "Free RAM      : $freeRAM GB"
@@ -170,7 +159,6 @@ else
     Write-Host "Internet Status : Not Connected" -ForegroundColor Red
 }
 
-
 #=========================================================
 
 # Create System Summary
@@ -186,13 +174,10 @@ $summary = [PSCustomObject]@{
     StoppedServices  = $stopped
     InternetStatus   = if(Test-Connection google.com -Count 1 -Quiet){"Connected"}else{"Disconnected"}
 }
-
 # Export Summary Report
 $summary | Export-Csv ".\SystemSummary.csv" -NoTypeInformation
-
 # Export Drive Report
 $driveReport | Export-Csv ".\DriveReport.csv" -NoTypeInformation
-
 Write-Host ""
 Write-Host "Reports Saved Successfully!" -ForegroundColor Green
 Write-Host "1. SystemSummary.csv" -ForegroundColor Cyan
